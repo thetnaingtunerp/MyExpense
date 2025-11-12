@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expense Tracker – Tailwind CSS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Tailwind config (optional, for nicer shades)
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f5f8ff',
+              100: '#eaefff',
+              200: '#cddaff',
+              300: '#a0b9ff',
+              400: '#6e8fff',
+              500: '#496bff',
+              600: '#2e4ef0',
+              700: '#243fc0',
+              800: '#21399d',
+              900: '#1e327f',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    html, body { font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, 'Helvetica Neue', Arial, "Apple Color Emoji", "Segoe UI Emoji"; }
+    @media print {
+      .no-print { display: none !important; }
+      .print\:show { display: block !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+  <!-- App Shell -->
+  <div class="min-h-screen">
+    <!-- Header -->
+    <header class="sticky top-0 z-30 bg-white/80 backdrop-blur border-b border-slate-200">
+      <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="h-9 w-9 rounded-2xl bg-brand-500 grid place-items-center text-white font-bold">₭</div>
+          <h1 class="text-xl md:text-2xl font-semibold">Expense Tracker</h1>
+        </div>
+        <div class="flex items-center gap-2 no-print">
+          <button id="printBtn" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-sm">Print</button>
+          <button id="exportBtn" class="px-3 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-sm">Export CSV</button>
+          <a href="#" id="resetBtn" class="px-3 py-2 rounded-xl border border-rose-300 text-rose-600 hover:bg-rose-50 text-sm">Reset</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main -->
+    <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
+      <!-- Summary Cards -->
+      <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="rounded-2xl border border-slate-200 bg-white p-4">
+          <p class="text-sm text-slate-500">Total Spent</p>
+          <p id="totalSpent" class="mt-2 text-2xl font-semibold">$0.00</p>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-4">
+          <p class="text-sm text-slate-500">This Month</p>
+          <p id="thisMonth" class="mt-2 text-2xl font-semibold">$0.00</p>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-4">
+          <p class="text-sm text-slate-500">Avg / Day</p>
+          <p id="avgPerDay" class="mt-2 text-2xl font-semibold">$0.00</p>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-4">
+          <p class="text-sm text-slate-500"># Transactions</p>
+          <p id="txCount" class="mt-2 text-2xl font-semibold">0</p>
+        </div>
+      </section>
+
+      <!-- Toolbar -->
+      <section class="rounded-2xl border border-slate-200 bg-white p-4 no-print">
+        <div class="flex flex-col lg:flex-row items-stretch gap-3">
+          <div class="flex-1">
+            <label class="block text-sm text-slate-500">Search</label>
+            <input id="searchInput" type="text" placeholder="Find by description, note or amount…" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+          <div>
+            <label class="block text-sm text-slate-500">Category</label>
+            <select id="categoryFilter" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="">All</option>
+              <option>Food</option>
+              <option>Transport</option>
+              <option>Utilities</option>
+              <option>Shopping</option>
+              <option>Health</option>
+              <option>Entertainment</option>
+              <option>Education</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm text-slate-500">From</label>
+            <input id="dateFrom" type="date" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+          <div>
+            <label class="block text-sm text-slate-500">To</label>
+            <input id="dateTo" type="date" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+          <div class="self-end">
+            <button id="clearFilters" class="w-full rounded-xl border border-slate-300 px-3 py-2 hover:bg-slate-100">Clear</button>
+          </div>
+          <div class="self-end ml-auto">
+            <button id="openAdd" class="w-full rounded-xl bg-brand-500 hover:bg-brand-600 text-white px-4 py-2">+ Add Expense</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Table -->
+      <section class="rounded-2xl border border-slate-200 overflow-hidden bg-white">
+        <div class="overflow-x-auto">
+          <table class="min-w-full text-left">
+            <thead class="bg-slate-50 text-slate-600 text-sm">
+              <tr>
+                <th class="px-4 py-3 whitespace-nowrap">Date</th>
+                <th class="px-4 py-3">Description</th>
+                <th class="px-4 py-3 whitespace-nowrap">Category</th>
+                <th class="px-4 py-3 whitespace-nowrap">Payment</th>
+                <th class="px-4 py-3 text-right whitespace-nowrap">Amount</th>
+                <th class="px-4 py-3 text-right whitespace-nowrap no-print">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tbody" class="divide-y divide-slate-100">
+              <!-- Rows injected here -->
+            </tbody>
+          </table>
+        </div>
+        <div id="emptyState" class="p-8 text-center text-slate-500 hidden">
+          No expenses yet. Click <span class="font-medium">Add Expense</span> to get started.
+        </div>
+      </section>
+
+      <!-- Footer Totals -->
+      <section class="rounded-2xl border border-slate-200 bg-white p-4">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div class="text-sm text-slate-500">Showing <span id="showingCount">0</span> of <span id="totalCount">0</span> transactions</div>
+          <div class="text-right">
+            <div class="text-sm text-slate-500">Subtotal (filtered)</div>
+            <div id="subtotal" class="text-2xl font-semibold">$0.00</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add/Edit Modal -->
+  <div id="modal" class="fixed inset-0 z-40 hidden">
+    <div class="absolute inset-0 bg-slate-900/50" data-close="true"></div>
+    <div class="relative mx-auto mt-20 max-w-xl p-4">
+      <div class="rounded-2xl bg-white shadow-xl border border-slate-200">
+        <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200">
+          <h3 id="modalTitle" class="text-lg font-semibold">Add Expense</h3>
+          <button class="p-2 rounded-xl hover:bg-slate-100" data-close="true">✕</button>
+        </div>
+        <form id="expenseForm" class="px-5 py-4 space-y-4">
+          <input type="hidden" id="editingId" />
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm text-slate-600">Date</label>
+              <input required id="dateInput" type="date" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+            <div>
+              <label class="block text-sm text-slate-600">Amount</label>
+              <input required id="amountInput" type="number" step="0.01" min="0" placeholder="0.00" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm text-slate-600">Category</label>
+              <select id="categoryInput" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <option>Food</option>
+                <option>Transport</option>
+                <option>Utilities</option>
+                <option>Shopping</option>
+                <option>Health</option>
+                <option>Entertainment</option>
+                <option>Education</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm text-slate-600">Payment Method</label>
+              <select id="paymentInput" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <option>Cash</option>
+                <option>Card</option>
+                <option>Bank</option>
+                <option>Mobile</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm text-slate-600">Description</label>
+            <input id="descriptionInput" type="text" placeholder="e.g., Lunch, Taxi, Internet bill" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+          <div>
+            <label class="block text-sm text-slate-600">Notes (optional)</label>
+            <textarea id="notesInput" rows="3" placeholder="Add any details…" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+          </div>
+          <div class="flex items-center justify-end gap-2 pt-2">
+            <button type="button" class="rounded-xl border border-slate-300 px-4 py-2 hover:bg-slate-100" data-close="true">Cancel</button>
+            <button type="submit" class="rounded-xl bg-brand-500 hover:bg-brand-600 text-white px-5 py-2">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- Utilities ---
+    const $ = (sel) => document.querySelector(sel);
+    const $$ = (sel) => document.querySelectorAll(sel);
+    const fmt = (n) => Number(n || 0).toLocaleString(undefined, { style: 'currency', currency: 'USD' });
+
+    const STORAGE_KEY = 'expense-tracker-v1';
+
+    /** @type {Array<{id:string,date:string,amount:number,category:string,payment:string,description:string,notes:string}>} */
+    let expenses = [];
+
+    function uid() { return Math.random().toString(36).slice(2, 10); }
+
+    function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(expenses)); }
+    function load() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        expenses = raw ? JSON.parse(raw) : [];
+      } catch (e) { expenses = []; }
+    }
+
+    // --- Rendering & Filtering ---
+    function getFilters() {
+      return {
+        q: $('#searchInput').value.trim().toLowerCase(),
+        cat: $('#categoryFilter').value,
+        from: $('#dateFrom').value,
+        to: $('#dateTo').value,
+      };
+    }
+
+    function applyFilters(items, f) {
+      return items.filter((x) => {
+        const inCat = !f.cat || x.category === f.cat;
+        const inText = !f.q || [x.description, x.notes, x.amount].join(' ').toLowerCase().includes(f.q);
+        const inFrom = !f.from || x.date >= f.from;
+        const inTo = !f.to || x.date <= f.to;
+        return inCat && inText && inFrom && inTo;
+      }).sort((a,b) => (a.date < b.date ? 1 : -1));
+    }
+
+    function render() {
+      const f = getFilters();
+      const filtered = applyFilters(expenses, f);
+      const tbody = $('#tbody');
+      tbody.innerHTML = '';
+
+      if (filtered.length === 0) {
+        $('#emptyState').classList.remove('hidden');
+      } else {
+        $('#emptyState').classList.add('hidden');
+      }
+
+      for (const x of filtered) {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50';
+        tr.innerHTML = `
+          <td class="px-4 py-3 whitespace-nowrap">${x.date}</td>
+          <td class="px-4 py-3">
+            <div class="font-medium">${escapeHtml(x.description || '-')}</div>
+            ${x.notes ? `<div class="text-xs text-slate-500">${escapeHtml(x.notes)}</div>` : ''}
+          </td>
+          <td class="px-4 py-3 whitespace-nowrap">${x.category}</td>
+          <td class="px-4 py-3 whitespace-nowrap">${x.payment}</td>
+          <td class="px-4 py-3 text-right whitespace-nowrap">${fmt(x.amount)}</td>
+          <td class="px-4 py-3 text-right whitespace-nowrap no-print">
+            <button class="text-brand-600 hover:underline mr-3" data-edit="${x.id}">Edit</button>
+            <button class="text-rose-600 hover:underline" data-del="${x.id}">Delete</button>
+          </td>`;
+        tbody.appendChild(tr);
+      }
+
+      // footer counts
+      $('#showingCount').textContent = String(filtered.length);
+      $('#totalCount').textContent = String(expenses.length);
+      $('#subtotal').textContent = fmt(filtered.reduce((s, x) => s + Number(x.amount), 0));
+
+      // summary cards
+      $('#txCount').textContent = String(expenses.length);
+      const total = expenses.reduce((s, x) => s + Number(x.amount), 0);
+      $('#totalSpent').textContent = fmt(total);
+
+      const now = new Date();
+      const ym = now.toISOString().slice(0,7); // YYYY-MM
+      const monthTotal = expenses.filter(x => x.date.startsWith(ym)).reduce((s,x)=> s + Number(x.amount), 0);
+      $('#thisMonth').textContent = fmt(monthTotal);
+
+      const days = Math.max(1, Math.ceil((now - (expenses[expenses.length-1] ? new Date(expenses[expenses.length-1].date) : now)) / 86400000));
+      const avg = total / Math.max(1, new Set(expenses.map(e=>e.date)).size);
+      $('#avgPerDay').textContent = fmt(avg);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // --- Modal handling ---
+    const modal = $('#modal');
+    const openAdd = $('#openAdd');
+    const form = $('#expenseForm');
+    const editingId = $('#editingId');
+
+    function openModal(editItem = null) {
+      $('#modalTitle').textContent = editItem ? 'Edit Expense' : 'Add Expense';
+      if (editItem) {
+        editingId.value = editItem.id;
+        $('#dateInput').value = editItem.date;
+        $('#amountInput').value = editItem.amount;
+        $('#categoryInput').value = editItem.category;
+        $('#paymentInput').value = editItem.payment;
+        $('#descriptionInput').value = editItem.description || '';
+        $('#notesInput').value = editItem.notes || '';
+      } else {
+        editingId.value = '';
+        form.reset();
+        // default date to today
+        $('#dateInput').value = new Date().toISOString().slice(0,10);
+      }
+      modal.classList.remove('hidden');
+      setTimeout(()=>modal.querySelector('input,select,textarea')?.focus(), 10);
+    }
+
+    function closeModal() { modal.classList.add('hidden'); }
+
+    // --- Event Listeners ---
+    document.addEventListener('click', (e) => {
+      const t = e.target;
+      if (t.matches('[data-close]')) closeModal();
+      if (t.matches('#openAdd')) openModal();
+
+      // edit/delete from table
+      if (t.matches('[data-edit]')) {
+        const id = t.getAttribute('data-edit');
+        const item = expenses.find(x => x.id === id);
+        if (item) openModal(item);
+      }
+      if (t.matches('[data-del]')) {
+        const id = t.getAttribute('data-del');
+        const ok = confirm('Delete this expense?');
+        if (!ok) return;
+        expenses = expenses.filter(x => x.id !== id);
+        save();
+        render();
+      }
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const item = {
+        id: editingId.value || uid(),
+        date: $('#dateInput').value,
+        amount: parseFloat($('#amountInput').value || '0'),
+        category: $('#categoryInput').value,
+        payment: $('#paymentInput').value,
+        description: $('#descriptionInput').value.trim(),
+        notes: $('#notesInput').value.trim(),
+      };
+      if (editingId.value) {
+        // update
+        expenses = expenses.map(x => x.id === item.id ? item : x);
+      } else {
+        expenses.push(item);
+      }
+      save();
+      render();
+      closeModal();
+    });
+
+    // filters
+    $('#searchInput').addEventListener('input', render);
+    $('#categoryFilter').addEventListener('change', render);
+    $('#dateFrom').addEventListener('change', render);
+    $('#dateTo').addEventListener('change', render);
+    $('#clearFilters').addEventListener('click', () => {
+      $('#searchInput').value = '';
+      $('#categoryFilter').value = '';
+      $('#dateFrom').value = '';
+      $('#dateTo').value = '';
+      render();
+    });
+
+    // Print & Export & Reset
+    $('#printBtn').addEventListener('click', () => window.print());
+
+    $('#exportBtn').addEventListener('click', () => {
+      const headers = ['Date','Description','Category','Payment','Amount','Notes'];
+      const rows = expenses.map(x => [x.date, x.description, x.category, x.payment, x.amount, x.notes]);
+      const csv = [headers, ...rows].map(r => r.map(s => '"' + String(s).replace(/"/g,'""') + '"').join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'expenses.csv';
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    $('#resetBtn').addEventListener('click', (e) => {
+      e.preventDefault();
+      const ok = confirm('This will clear ALL saved expenses. Continue?');
+      if (!ok) return;
+      expenses = [];
+      save();
+      render();
+    });
+
+    // --- Init ---
+    load();
+    render();
+  </script>
+</body>
+</html>

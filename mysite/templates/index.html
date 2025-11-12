@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tracker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+  </head>
+  <body>
+    <!-- <nav class="navbar" style="background-color: #0a8fee;" data-bs-theme="light"> -->
+      <nav class="navbar bg-primary" data-bs-theme="dark">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="#">KoThet&MaEi</a>
+    <!-- <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button> -->
+    <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+      <div class="navbar-nav">
+        <!-- <a class="nav-link active" aria-current="page" href="#">Home</a>
+        <a class="nav-link" href="#">Features</a> -->
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="row m-3">
+  <div class="col-md-4 col-sm-12">
+        <div class="mb-3">
+  <!-- <label for="ledger" class="form-label">Account</label> -->
+  <!-- <input type="number" class="form-control" id="ledger"> -->
+
+  <select class="form-select" id="ledger" aria-label="Default select example">
+  <option selected>Select Account Name</option>
+  
+</select>
+  </div>
+
+  <div class="mb-3">
+  <label for="amt" class="form-label">Amount</label>
+  <input type="number" class="form-control" id="amt">
+  </div>
+
+<div class="mb-3">
+  <label for="desc" class="form-label">Description</label>
+  <textarea class="form-control" id="desc" rows="3"></textarea>
+</div>
+<div class="mb-3">
+    <button type="button" id="incomeBtn" class="btn btn-success">Income</button>
+    <button type="button" id="expenseBtn" class="btn btn-primary">Expense</button>
+    <button type="button"  data-bs-toggle="modal" data-bs-target="#exampleModal" class="btn btn-info">Transfer</button>
+</div>
+    </div>
+    <div class="col-md-8 col-sm-12">
+      <div id="balance" style="font-size: 2em;">0</div>
+
+
+<table class="table table-striped caption-top">
+    <caption>Transactions</caption>
+  <thead class="table-dark">
+    <tr  class="table-primary">
+      <th scope="col">#</th>
+      <th scope="col">Date</th>
+      <th scope="col">Amount</th>
+      <th scope="col">Description</th>
+      <th scope="col">User</th>
+    </tr>
+  </thead>
+  <tbody id="transactionTableBody">
+    <!-- {% for i in trans %}
+    <tr>
+      <th scope="row">{{ forloop.counter }}</th>
+      <td>{{ i.date }}</td>
+      <td>{{ i.amount }}</td>
+      <td>{{ i.remark }}</td>
+    </tr>
+    {% endfor %} -->
+    
+  </tbody>
+</table>
+    </div>
+</div>
+<!-- <div id="columnchart_material" style="width: 800px; height: 500px;"></div> -->
+<!-- Button trigger modal -->
+<!-- <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#exampleModal">
+  Launch demo modal
+</button> -->
+
+<!-- Modal -->
+<div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="exampleModalLabel">Transfer</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        Transfer From:
+        <select class="form-select" id="ledger1" aria-label="Default select example">
+          <option selected>Select Account Name</option>
+        </select>
+        <br>
+        Transfer To:
+        <select class="form-select" id="ledger2" aria-label="Default select example">
+          <option selected>Select Account Name</option>
+        </select>
+        <br>
+        <label for="transferAmt" class="form-label">Amount</label>
+        <input type="number" class="form-control" id="transferAmt">
+        <br>
+        <label for="transferDesc" class="form-label">Description</label>
+        <textarea class="form-control" id="transferDesc" rows="3"></textarea>
+
+
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" id="TransferBtn" class="btn btn-primary">Transfer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+
+
+
+<script>
+    //Add
+    $("#incomeBtn").click(function (){
+        let amt = $("#amt").val();
+        let descri = $("#desc").val();
+        if (amt == ""){alert("please insert amount")}
+        else if (descri == ""){alert("please insert description")}
+        else {
+            $.ajax({
+                url: "{% url 'save_transation' %}",
+                method: "GET",
+                data:{amt:amt, descri:descri},
+                success: function (data){
+                  $("#balance").html(data.amount);
+                    alert('Success');
+                    window.location.reload();
+                }
+            });
+        }
+
+    })
+
+    // save expense 
+    $("#expenseBtn").click(function (){
+        let amt = $("#amt").val();
+        let descri = $("#desc").val();
+        let ledger = $("#ledger").val();
+        if (amt == ""){alert("please insert amount")}
+        else if (descri == ""){alert("please insert description")}
+        else {
+            $.ajax({
+                url: "{% url 'save_expense' %}",
+                method: "GET",
+                data:{amt:amt, descri:descri, ledger:ledger},
+                success: function (data){
+                  $("#balance").html(data.amount);
+                    alert('Success');
+                    window.location.reload();
+
+                }
+            });
+        }
+
+    })
+
+    // get_balance
+    $.ajax({
+        url: "{% url 'get_balance' %}",
+        method: "GET",
+        success: function (data){
+            console.log(data.transactions);
+            $("#balance").html(data.amount);
+            let tableBody = "";
+            let ledgerlist = "";
+            data.ledgerlist.forEach(function(led){
+                ledgerlist += `<option value="${led.id}" data-id="${led.id}" data-amount="${led.amount}">${led.name} - ${led.amount}</option>`;
+            });
+            $("#ledger").html(ledgerlist);
+            $("#ledger1").html(ledgerlist);
+            $("#ledger2").html(ledgerlist);
+            data.transactions.forEach(function(item, index){
+                tableBody += `<tr>
+      <th scope="row">${index + 1}</th>
+      <td>${item.date}</td>
+      <td>${item.amount}</td>
+      <td>${item.remark}</td>
+      <td>${item.user}</td>
+    </tr>`;
+            });
+            $("#transactionTableBody").html(tableBody); 
+        }
+    });
+
+    // transfer amount
+    $("#TransferBtn").click(function (){
+        let ledger1 = $("#ledger1").val();
+        let ledger2 = $("#ledger2").val();
+        let transferAmt = $("#transferAmt").val();
+        let transferDesc = $("#transferDesc").val();
+        console.log(ledger1, ledger2, transferAmt, transferDesc);
+        if (ledger1 == "Select Account Name"){alert("please select transfer from account")}
+        else if (ledger2 == "Select Account Name"){alert("please select transfer to account")}
+        else if (transferAmt == ""){alert("please insert amount")}
+        else if (transferDesc == ""){alert("please insert description")}
+        else {
+            $.ajax({
+                url: "{% url 'transfer_amount' %}",
+                method: "GET",
+                data:{ledger1:ledger1, ledger2:ledger2, transferAmt:transferAmt, transferDesc:transferDesc},
+                success: function (data){
+                  $("#balance").html(data.amount);
+                    alert('Success');
+                    window.location.reload();
+                }
+            });
+        }
+    })
+
+
+
+</script>
+
+
+
+
+  </body>
+</html>
